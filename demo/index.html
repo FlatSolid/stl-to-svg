@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@flatsolid/stl-to-svg — Local Browser 1:1 mm STL to SVG Projection Studio</title>
+    <meta
+      name="description"
+      content="Zero-upload browser STL to SVG converter powered by @flatsolid/stl-to-svg: exact 1:1 mm laser silhouettes (outer+holes), Hidden Line Removal blueprints, feature edges, and Z-slicing."
+    />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">FS</div>
+          <div>
+            <h1><code>@flatsolid/stl-to-svg</code></h1>
+            <p class="subtitle">
+              100% browser-local STL &rarr; 1:1 mm SVG projection engine &middot; Zero Three.js &middot; MIT
+            </p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <a
+            class="link-pill"
+            href="https://svgtostl.org/stl-to-svg"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Full 3D Studio &nearr;
+          </a>
+          <a
+            class="link-pill"
+            href="https://github.com/FlatSolid/stl-to-svg"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+          <button id="theme-toggle" class="icon-btn" type="button" title="Toggle light/dark theme">
+            Theme
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="panel controls-panel" aria-label="STL input and projection controls">
+          <div class="panel-header">
+            <h2>1. Load STL File or Built-in Sample</h2>
+            <span id="file-pill" class="mono-pill">Loading sample...</span>
+          </div>
+
+          <label id="dropzone" class="dropzone" for="file-input">
+            <input id="file-input" type="file" accept=".stl,model/stl" />
+            <span class="drop-title">Drop Binary or ASCII <code>.stl</code> here</span>
+            <span class="drop-hint">or click to browse &mdash; projected locally in a Web Worker</span>
+          </label>
+
+          <div class="sample-row" role="group" aria-label="Built-in sample models">
+            <button class="sample-btn active" type="button" data-sample="mounting-bracket">
+              <strong>Mounting Bracket</strong>
+              <span>92 &times; 64 mm flange</span>
+            </button>
+            <button class="sample-btn" type="button" data-sample="precision-gear">
+              <strong>Precision Gear</strong>
+              <span>24-tooth pulley + cam</span>
+            </button>
+            <button class="sample-btn" type="button" data-sample="sculpted-medallion">
+              <strong>Rosette Medallion</strong>
+              <span>12-lobe bolt flange</span>
+            </button>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="panel-header">
+            <h2>2. Projection Mode</h2>
+          </div>
+
+          <div class="mode-grid" role="radiogroup" aria-label="Projection mode">
+            <label class="option-card">
+              <input type="radio" name="mode" value="silhouette" checked />
+              <span class="option-title">Laser Silhouette</span>
+              <span class="option-meta">1:1 mm outer + holes</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="mode" value="hlr" />
+              <span class="option-title">HLR Blueprint</span>
+              <span class="option-meta">Hidden-line removal</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="mode" value="feature-edges" />
+              <span class="option-title">Feature Edges</span>
+              <span class="option-meta">All sharp creases</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="mode" value="z-slice" />
+              <span class="option-title">Z-Slice Cut</span>
+              <span class="option-meta">Cross-section plane</span>
+            </label>
+          </div>
+
+          <div id="slice-box" class="control-box" hidden>
+            <div class="slider-head">
+              <label for="slice-pct">Slice Height (Z)</label>
+              <strong id="slice-pct-label" class="mono">25%</strong>
+            </div>
+            <input id="slice-pct" type="range" min="2" max="98" step="1" value="25" />
+          </div>
+
+          <div class="panel-header">
+            <h2>3. Orthographic Axis</h2>
+          </div>
+
+          <div class="axis-grid" role="radiogroup" aria-label="Orthographic projection axis">
+            <label class="axis-pill">
+              <input type="radio" name="axis" value="+z" checked />
+              <span>Top (+Z)</span>
+            </label>
+            <label class="axis-pill">
+              <input type="radio" name="axis" value="-y" />
+              <span>Front (-Y)</span>
+            </label>
+            <label class="axis-pill">
+              <input type="radio" name="axis" value="+x" />
+              <span>Side (+X)</span>
+            </label>
+            <label class="axis-pill">
+              <input type="radio" name="axis" value="-z" />
+              <span>Bottom (-Z)</span>
+            </label>
+            <label class="axis-pill">
+              <input type="radio" name="axis" value="+y" />
+              <span>Back (+Y)</span>
+            </label>
+            <label class="axis-pill">
+              <input type="radio" name="axis" value="-x" />
+              <span>Left (-X)</span>
+            </label>
+          </div>
+
+          <div class="preset-row">
+            <label class="select-field">
+              <span>SVG Style Preset</span>
+              <select id="preset-select">
+                <option value="lightburn-red" selected>LightBurn Red (#FF0000 cut / #0000FF engrave)</option>
+                <option value="blueprint">Engineering Blueprint</option>
+                <option value="black">Black Hairline (#000000)</option>
+                <option value="cricut-fill">Cricut / Solid Fill</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="checkbox-row">
+            <input id="smooth-curves" type="checkbox" />
+            <span>Smooth curved loops into cubic Beziers</span>
+          </label>
+
+          <div class="action-bar">
+            <button id="download-btn" class="btn-success" type="button" disabled>
+              Download 1:1 mm SVG
+            </button>
+            <button id="copy-btn" class="btn-secondary" type="button" disabled>
+              Copy SVG
+            </button>
+          </div>
+
+          <p id="error-box" class="error-box" hidden role="alert"></p>
+        </section>
+
+        <section class="panel preview-panel" aria-label="SVG preview and telemetry">
+          <div class="panel-header">
+            <h2>Exact 1:1 mm SVG Output</h2>
+            <div class="badge-group">
+              <span id="engine-badge" class="badge badge-muted">Waiting for STL</span>
+              <span id="dims-badge" class="badge badge-accent">&mdash;</span>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <article class="metric-card">
+              <span class="metric-label">Exact 1:1 Dimensions</span>
+              <div id="metric-dims" class="metric-value mono">&mdash;</div>
+              <span id="metric-canvas" class="metric-sub">SVG canvas incl. padding</span>
+            </article>
+
+            <article class="metric-card">
+              <span class="metric-label">Closed Cut Loops</span>
+              <div id="metric-loops" class="metric-value mono">&mdash;</div>
+              <span id="metric-loop-detail" class="metric-sub">Outer + interior holes</span>
+            </article>
+
+            <article class="metric-card">
+              <span class="metric-label">Feature Polylines</span>
+              <div id="metric-features" class="metric-value mono">&mdash;</div>
+              <span id="metric-verts" class="metric-sub">Total vertices</span>
+            </article>
+
+            <article class="metric-card">
+              <span class="metric-label">Projection Speed</span>
+              <div id="metric-time" class="metric-value mono">&mdash;</div>
+              <span id="metric-size" class="metric-sub">SVG output bytes</span>
+            </article>
+          </div>
+
+          <div class="svg-stage-card">
+            <div class="stage-header">
+              <span id="stage-label" class="mono">Real generated SVG preview</span>
+              <span id="source-meta" class="mono">&mdash;</span>
+            </div>
+            <div id="svg-stage" class="svg-stage" aria-live="polite">
+              <span class="stage-placeholder">Generating 1:1 mm SVG...</span>
+            </div>
+          </div>
+
+          <div id="warning-strip" class="warning-strip" hidden></div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>Part of <a href="https://flatsolid.org" target="_blank" rel="noopener noreferrer">FlatSolid</a> &mdash; MIT Open Source</span>
+        <span>Zero uploads &middot; Exact 1:1 mm Clipper2 + HLR + Marching Squares</span>
+      </footer>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

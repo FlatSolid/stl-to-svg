@@ -1,0 +1,88 @@
+{
+  "name": "@flatsolid/stl-to-svg",
+  "version": "0.1.0",
+  "description": "Zero-Three.js browser & Node.js STL-to-SVG orthographic projection engine: exact 1:1 mm Clipper2 laser silhouettes (outer+holes), Hidden Line Removal (HLR) blueprints, sharp feature edges, Z-slicing, and automatic >200k-triangle raster fallback.",
+  "license": "MIT",
+  "author": "FlatSolid <opensource@flatsolid.org>",
+  "homepage": "https://flatsolid.org",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/FlatSolid/stl-to-svg.git"
+  },
+  "bugs": {
+    "url": "https://github.com/FlatSolid/stl-to-svg/issues"
+  },
+  "keywords": [
+    "stl",
+    "svg",
+    "stl-to-svg",
+    "laser-cutting",
+    "lightburn",
+    "cricut",
+    "silhouette",
+    "hlr",
+    "hidden-line-removal",
+    "orthographic-projection",
+    "feature-edges",
+    "clipper2",
+    "marching-squares",
+    "cad",
+    "web-worker",
+    "flatsolid"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./dist/worker.mjs",
+    "./src/stlProjection.worker.ts",
+    "./src/worker.ts"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./worker": {
+      "types": "./dist/worker.d.ts",
+      "import": "./dist/worker.mjs",
+      "default": "./dist/worker.mjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "verify:licenses": "node scripts/verify-licenses.mjs",
+    "build": "node scripts/build.mjs",
+    "build:demo": "vite build --config demo/vite.config.ts",
+    "dev:demo": "npm run build && vite --config demo/vite.config.ts",
+    "bench": "node scripts/benchmark.mjs",
+    "ci": "npm run typecheck && npm run build && npm run test && npm run verify:licenses && npm run build:demo",
+    "prepublishOnly": "npm run ci"
+  },
+  "dependencies": {
+    "clipper2-js": "^1.2.4",
+    "earcut": "^3.2.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "esbuild": "^0.25.2",
+    "typescript": "^5.8.3",
+    "vite": "^6.2.6",
+    "vitest": "^3.1.1"
+  }
+}
